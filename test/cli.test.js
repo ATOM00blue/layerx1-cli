@@ -63,6 +63,7 @@ test("parseArgs: bare flags, valued flags, = form, positionals", () => {
 });
 
 test("ctxFrom: origin/v1 derivation and defaults", () => {
+  assert.equal(DEFAULT_URL, "https://api.layerx1.com");
   const { flags } = parseArgs(["--url", "https://gw.example.com/v1/", "--key", "k"]);
   const ctx = ctxFrom(flags);
   assert.equal(ctx.origin, "https://gw.example.com"); // /v1 stripped — Claude Code wants the root
