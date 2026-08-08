@@ -41,7 +41,7 @@ Get an `lx1_` key from your Layer X1 dashboard.
 | Flag | Default |
 |---|---|
 | `--key <k>` | — (required for `setup`) |
-| `--url <u>` | `https://layerx1-gateway.orbitweb00.workers.dev` |
+| `--url <u>` | `https://api.layerx1.com` |
 | `--model <m>` | `lx1-gpt-oss-120b` |
 | `--small-model <m>` | `lx1-glm-4.7-flash` |
 | `--tool <ids>` | comma-separated: `claude-code,codex,aider,continue,cline,cursor,windsurf` or `all` |

@@ -7,7 +7,7 @@ const U = require("./util");
 const { TARGETS, byId } = require("./targets");
 const pkg = require("../package.json");
 
-const DEFAULT_URL = "https://layerx1-gateway.orbitweb00.workers.dev";
+const DEFAULT_URL = "https://api.layerx1.com";
 // Catalog defaults — MUST be canonical lx1-* ids from GET /v1/models (the gateway serves
 // its own default for an unknown id, silently — a typo here would misconfigure every user).
 const DEFAULT_MODEL = "lx1-gpt-oss-120b"; // the gateway default — fast, tool-capable
