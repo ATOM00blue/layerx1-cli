@@ -4,7 +4,10 @@
 //   npx layerx1 status | models | test | unset --tool <id>
 "use strict";
 const U = require("./util");
-const { TARGETS, byId } = require("./targets");
+const { TARGETS, byId, ALIASES } = require("./targets");
+const { runCommand, planCommand } = require("./agent");
+const { artifactCommand } = require("./artifact");
+const { stateCommand } = require("./state");
 const pkg = require("../package.json");
 
 const DEFAULT_URL = "https://api.layerx1.com";
@@ -65,9 +68,14 @@ function resolveTools(sel) {
   if (!sel || sel === "all") return TARGETS;
   const ids = String(sel).split(",").map((s) => s.trim()).filter(Boolean);
   const out = [];
-  for (const id of ids) {
-    if (byId[id]) out.push(byId[id]);
-    else U.warn(`unknown tool "${id}" (known: ${TARGETS.map((t) => t.id).join(", ")})`);
+  const seen = new Set();
+  for (const raw of ids) {
+    const id = ALIASES[raw] || raw;
+    if (seen.has(id)) continue;
+    if (byId[id]) {
+      seen.add(id);
+      out.push(byId[id]);
+    } else U.warn(`unknown tool "${raw}" (known: ${TARGETS.map((t) => t.id).join(", ")})`);
   }
   return out;
 }
@@ -160,7 +168,7 @@ async function cmdSetup(flags, toolsSel) {
   const ctx = ctxFrom(flags);
   if (!ctx.key) return U.err("missing --key (your lx1_ gateway key). Get one from the dashboard.");
   const tools = resolveTools(toolsSel || flags.tool);
-  if (!tools.length) return U.err("no tools selected (use --tool claude-code,codex,aider,continue,cline,cursor,windsurf or all)");
+  if (!tools.length) return U.err(`no tools selected (use --tool ${TARGETS.map((t) => t.id).join(",")} or all)`);
   U.head(`Configuring ${tools.length} tool(s) → ${U.c.cyan(ctx.origin)}  model=${U.c.cyan(ctx.model)}`);
   for (const t of tools) printResult(t, t.apply(ctx));
   await offerPersistKey(ctx, tools, flags);
@@ -282,8 +290,23 @@ function help() {
     npx layerx1 unset [--tool <ids>]
     npx layerx1 --version
 
+  ${U.c.bold("Agent runs")}  (talk to the gateway's agent-native API)
+    npx layerx1 run create --model <m> [--input <t>] [--budget <usd>] [--mode exact|auto]
+    npx layerx1 run inspect <runId>          show a run
+    npx layerx1 run follow  <runId>          tail the run's event stream (SSE)
+    npx layerx1 run cancel  <runId> [--reason <r>]
+    npx layerx1 run replay  <runId>          re-fetch run + events for inspection
+    npx layerx1 plan explain <runId>         show the run's plan
+    npx layerx1 state create [--value <json>] [--file <path>]   create a durable state handle
+    npx layerx1 state append <id> --delta <json> | --file <path>   append a state delta
+    npx layerx1 state get <id>               fetch the current state snapshot
+    npx layerx1 artifact upload --file <p> | --text <s> [--schema <s>] [--exact]
+    npx layerx1 artifact query <id> [--filter field:op:value] [--limit N] [--search s]
+    npx layerx1 artifact inspect <id>        compact descriptor (never raw bytes)
+    npx layerx1 artifact delete <id>
+
   ${U.c.bold("Tools")}  (--tool, comma-separated, or "all")
-${TARGETS.map((t) => `    ${t.id.padEnd(12)} ${U.c.dim(t.label + " — " + t.protocol)}`).join("\n")}
+${TARGETS.map((t) => `    ${t.id.padEnd(14)} ${U.c.dim(t.label + " — " + t.protocol)}`).join("\n")}
 
   ${U.c.bold("Flags")}
     --key <k>            your lx1_ gateway API key (required for setup)
@@ -318,6 +341,14 @@ async function main(argv) {
       case "unset":
       case "remove":
         return await cmdUnset(flags, rest[0]);
+      case "run":
+        return await runCommand(ctxFrom(flags), rest[0], rest.slice(1), flags);
+      case "state":
+        return await stateCommand(ctxFrom(flags), rest[0], rest.slice(1), flags);
+      case "artifact":
+        return await artifactCommand(ctxFrom(flags), rest[0], rest.slice(1), flags);
+      case "plan":
+        return await planCommand(ctxFrom(flags), rest[0], rest.slice(1), flags);
       default:
         U.err(`unknown command "${cmd}"`);
         return help();

@@ -48,10 +48,10 @@ test("default model ids are canonical catalog ids", () => {
 });
 
 test("parseArgs: bare flags, valued flags, = form, positionals", () => {
-  const a = parseArgs(["setup", "--print", "--key", "lx1_k", "--model=lx1-glm-5.2"]);
+  const a = parseArgs(["setup", "--print", "--key", "sdn_k", "--model=lx1-glm-5.2"]);
   assert.equal(a.cmd, "setup");
   assert.equal(a.flags.print, true);
-  assert.equal(a.flags.key, "lx1_k");
+  assert.equal(a.flags.key, "sdn_k");
   assert.equal(a.flags.model, "lx1-glm-5.2");
   const b = parseArgs(["--version"]);
   assert.equal(b.flags.version, true);
@@ -90,14 +90,34 @@ test("bin --version prints the package version", () => {
 test("bin --help lists every command and target", () => {
   const r = runBin(["--help"]);
   assert.equal(r.status, 0);
-  for (const word of ["setup", "status", "models", "test", "unset", "claude-code", "codex", "aider", "continue", "cline", "cursor", "windsurf"]) {
+  for (const word of ["setup", "status", "models", "test", "unset", "claude-code", "codex", "aider", "continue", "cline", "cursor", "cursor-cli", "windsurf", "hermes", "antigravity", "kiro"]) {
     assert.ok(r.stdout.includes(word), `help mentions ${word}`);
+  }
+});
+
+test("bin setup --tool agy aliases to antigravity", () => {
+  const r = runBin(["setup", "--key", "sdn_smoke", "--tool", "agy", "--print"]);
+  assert.equal(r.status, 0);
+  assert.ok(r.stdout.includes("Antigravity CLI"));
+  assert.ok(!r.stdout.includes('unknown tool "agy"'));
+});
+
+test("bin setup aliases: kiro-cli, cursor-agent, hermes-agent", () => {
+  for (const [alias, needle] of [
+    ["kiro-cli", "Kiro CLI"],
+    ["cursor-agent", "Cursor CLI"],
+    ["hermes-agent", "custom:layerx1"],
+  ]) {
+    const r = runBin(["setup", "--key", "sdn_smoke", "--tool", alias, "--print"]);
+    assert.equal(r.status, 0, alias);
+    assert.ok(r.stdout.includes(needle), `${alias} should configure as ${needle}`);
+    assert.ok(!r.stdout.includes(`unknown tool "${alias}"`));
   }
 });
 
 test("bin setup --print writes nothing and shows the would-be configs", () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "lx1-cli-smoke-"));
-  const r = runBin(["setup", "--key", "lx1_smoke", "--tool", "claude-code,codex", "--print"], {
+  const r = runBin(["setup", "--key", "sdn_smoke", "--tool", "claude-code,codex", "--print"], {
     LAYERX1_HOME: home,
   });
   assert.equal(r.status, 0);
@@ -110,7 +130,7 @@ test("bin setup --print writes nothing and shows the would-be configs", () => {
 test("bin setup + status + unset round-trip against a scratch home", () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "lx1-cli-smoke-"));
   const env = { LAYERX1_HOME: home };
-  const s = runBin(["setup", "--key", "lx1_smoke", "--tool", "claude-code,codex", "--no-persist-key"], env);
+  const s = runBin(["setup", "--key", "sdn_smoke", "--tool", "claude-code,codex", "--no-persist-key"], env);
   assert.equal(s.status, 0);
   assert.ok(fs.existsSync(path.join(home, ".claude", "settings.json")));
   assert.ok(fs.existsSync(path.join(home, ".codex", "config.toml")));

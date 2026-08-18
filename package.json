@@ -1,7 +1,7 @@
 {
   "name": "layerx1",
-  "version": "0.2.0",
-  "description": "Point your coding agent (Claude Code, Codex, Aider, Continue, Cline, Cursor, Windsurf) at Layer X1 in one command.",
+  "version": "0.2.3",
+  "description": "Point your coding agent (Claude Code, Codex, Hermes, Aider, Continue, Cline, Cursor, Windsurf, Antigravity, Kiro) at Layer X1 in one command.",
   "bin": {
     "layerx1": "bin/layerx1.js"
   },
@@ -25,7 +25,7 @@
     "type": "git",
     "url": "git+https://github.com/ATOM00blue/layerx1-cli.git"
   },
-  "homepage": "https://layerx1.vercel.app",
+  "homepage": "https://www.layerx1.com",
   "bugs": {
     "url": "https://github.com/ATOM00blue/layerx1-cli/issues"
   },
@@ -42,7 +42,12 @@
     "continue",
     "cline",
     "cursor",
+    "cursor-cli",
     "windsurf",
+    "hermes",
+    "antigravity",
+    "agy",
+    "kiro",
     "openai",
     "anthropic"
   ],
